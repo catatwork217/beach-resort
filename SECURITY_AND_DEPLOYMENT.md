@@ -6,8 +6,8 @@
 **Before:**
 ```javascript
 // Hardcoded in src/contentful.js
-space: 'buu2xhmfxqzb',
-accessToken: 'qTl-U1v_zp-MQY1zJ9CwuXVFyukybrz0A37CzllzJc0',
+space: '<space-id>',
+accessToken: '<delivery-api-token>',
 ```
 
 **After:**
@@ -20,8 +20,8 @@ accessToken: process.env.REACT_APP_CONTENTFUL_ACCESS_TOKEN,
 ### 2. Environment Variables
 Created `.env` file:
 ```
-REACT_APP_CONTENTFUL_SPACE=buu2xhmfxqzb
-REACT_APP_CONTENTFUL_ACCESS_TOKEN=qTl-U1v_zp-MQY1zJ9CwuXVFyukybrz0A37CzllzJc0
+REACT_APP_CONTENTFUL_SPACE=<space-id>
+REACT_APP_CONTENTFUL_ACCESS_TOKEN=<delivery-api-token>
 ```
 
 ### 3. Git Ignore
