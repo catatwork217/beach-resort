@@ -1,80 +1,67 @@
-# 🏖️ Beach Resort Contentful Setup Guide
+# Contentful Setup Guide
 
-## 🎯 Overview
+## Overview
 
-Your React app is now properly configured to fetch data from Contentful. This guide will help you set up your Contentful space correctly.
+Configure the Beach Resort app with a Contentful space and delivery API token stored in environment variables. Never commit credentials or management API keys.
 
-## 🔑 Your Contentful Credentials
+## 1. Configure Environment Variables
+
+Create `.env` in the project root:
+
+```dotenv
+REACT_APP_CONTENTFUL_SPACE=<space-id>
+REACT_APP_CONTENTFUL_ACCESS_TOKEN=<delivery-api-token>
+```
+
+The app reads these values in `src/contentful.js`:
 
 ```javascript
-// src/contentful.js
-space: 'YOURCONTENTFULSPACEID'
-accessToken: 'YOURACCESSTOKEN'
+import { createClient } from 'contentful';
+
+export default createClient({
+  space: process.env.REACT_APP_CONTENTFUL_SPACE,
+  accessToken: process.env.REACT_APP_CONTENTFUL_ACCESS_TOKEN,
+});
 ```
 
+Use a restricted Content Delivery API token. Do not use a management token or other private server credential in a React application. The `REACT_APP_*` values are included in the browser bundle.
 
-## 📋 Step 1: Create Content Types
+Add `.env` and local environment variants to `.gitignore`, and keep only placeholder names in `.env.example`.
 
-### Content Type 1: `home`
+## 2. Create Content Types
 
-**Fields:**
-- `title` (Text, short text)
-- `description` (Text, long text)
-- `heroImage` (Media, single)
+### `home`
 
-**Example Entry:**
-```json
-{
-  "title": "Welcome to Beach Resort",
-  "description": "Luxury beachfront accommodations with stunning ocean views. Experience paradise at our exclusive resort.",
-  "heroImage": {
-    "fields": {
-      "file": {
-        "url": "//images.ctfassets.net/buu2xhmfxqzb/123abc/hero-image.jpg"
-      }
-    }
-  }
-}
-```
+| Field | Type | Required |
+|---|---|---|
+| `title` | Short text | Yes |
+| `description` | Long text | Yes |
+| `heroImage` | Media, one file | Yes |
 
-### Content Type 2: `room`
+### `room`
 
-**Fields:**
-- `title` (Text, short text) - e.g., "Deluxe Ocean View"
-- `slug` (Text, short text) - e.g., "deluxe-ocean-view"
-- `price` (Number, integer)
-- `description` (Text, long text)
-- `images` (Media, multiple) - Room photos
-- `type` (Text, short text) - Optional: "single", "double", "family", "presidential"
-- `capacity` (Number, integer) - Optional: number of guests
-- `size` (Number, integer) - Optional: room size in sq ft
-- `pets` (Boolean) - Optional: pet-friendly
-- `breakfast` (Boolean) - Optional: includes breakfast
-- `featured` (Boolean) - Optional: featured room
+| Field | Type | Required |
+|---|---|---|
+| `title` | Short text | Yes |
+| `slug` | Short text, unique | Yes |
+| `price` | Integer | Yes |
+| `description` | Long text | Yes |
+| `images` | Media, multiple files | Yes |
+| `type` | Short text | No |
+| `capacity` | Integer | No |
+| `size` | Integer | No |
+| `pets` | Boolean | No |
+| `breakfast` | Boolean | No |
+| `featured` | Boolean | No |
 
-**Example Entry:**
+Example entry values:
+
 ```json
 {
   "title": "Deluxe Ocean View",
   "slug": "deluxe-ocean-view",
   "price": 299,
-  "description": "Spacious room with breathtaking ocean views, king-size bed, and private balcony.",
-  "images": [
-    {
-      "fields": {
-        "file": {
-          "url": "//images.ctfassets.net/buu2xhmfxqzb/456def/room1.jpg"
-        }
-      }
-    },
-    {
-      "fields": {
-        "file": {
-          "url": "//images.ctfassets.net/buu2xhmfxqzb/789ghi/room1-bath.jpg"
-        }
-      }
-    }
-  ],
+  "description": "Spacious room with ocean views, a king-size bed, and a private balcony.",
   "type": "double",
   "capacity": 2,
   "size": 450,
@@ -84,146 +71,45 @@ accessToken: 'YOURACCESSTOKEN'
 }
 ```
 
-## 🖼️ Step 2: Upload Images
+## 3. Upload and Link Assets
 
-1. Go to **Media** section in Contentful
-2. Click **Add asset**
-3. Upload all your room images:
-   - room-1.jpeg through room-12.jpeg
-   - details-1.jpeg through details-4.jpeg
-   - defaultBcg.jpeg (for hero)
-4. For each image, add a **Title** and **Description** (optional but recommended)
+1. Open **Media** in Contentful and upload the room and hero images.
+2. Add descriptive titles and alternative text where appropriate.
+3. Create a `home` entry and link an asset to `heroImage`.
+4. Create `room` entries and link assets to `images`.
+5. Publish all required entries and assets.
 
-## 🔗 Step 3: Link Images to Entries
+Published content is required for the Delivery API unless preview mode is configured separately.
 
-1. Create a `home` entry
-2. In the `heroImage` field, click **Add an existing asset** and select your hero image
-3. Create multiple `room` entries (at least 3-5 to test)
-4. For each room, in the `images` field, add multiple images
-
-## 🚀 Step 4: Test Your App
+## 4. Start the App
 
 ```bash
-cd /home/catwoman/beach-resort
+npm install
 npm start
 ```
 
-<!-- Your dev environment will be accessible through the following localhost [http://localhost:3000](http://localhost:3000) -->
+Open `http://localhost:3000` and verify the home page, room list, and room detail routes.
 
-### What to Check:
+Restart `npm start` after changing `.env`.
 
-1. **Home Page** (`/`)
-   - Should show hero image with title/description
-   - If no hero image, shows fallback text
+## 5. Troubleshooting
 
-2. **Rooms Page** (`/rooms`)
-   - Should show grid of room cards
-   - Each card has thumbnail, title, and price
-   - Clicking a card goes to single room page
+- **Blank page:** Check the browser console and confirm the environment variables loaded.
+- **No entries:** Confirm content type IDs are `home` and `room`, entries are published, and the delivery API token has access to the space.
+- **Missing images:** Confirm assets are published and linked to the entry fields.
+- **Authentication error:** Verify the environment variable names and values, then restart the development server.
+- **Unknown field:** Confirm field IDs match the application code, including `heroImage` and `images`.
 
-3. **Single Room Page** (`/rooms/:slug`)
-   - Should show all room details
-   - Should show image gallery
-   - Should show price and description
+## Security Checklist
 
-## 🐞 Debugging
+- Revoke and replace any credential that was committed or shared publicly.
+- Never place management credentials in this guide or React environment variables.
+- Keep `.env` out of source control.
+- Use separate Delivery API tokens for development and production.
+- Rotate credentials according to the deployment policy.
 
-Open browser console (F12 → Console) to see debug logs:
-
-```javascript
-// Home.js
-console.log('Home data:', homeData);
-
-// Rooms.js  
-console.log('Rooms data:', response.items);
-
-// SingleRoom.js
-console.log('Room data:', roomData);
-```
-
-### Common Issues:
-
-1. **Blank page?**
-   - Check if CSS is loaded (should see styled elements)
-   - Check console for errors
-
-2. **No data showing?**
-   - Verify Contentful space ID and access token
-   - Check if entries exist in Contentful
-   - Verify content type names match exactly ('home', 'room')
-
-3. **Images not showing?**
-   - Check if images are uploaded to Contentful Media
-   - Verify images are linked to entries
-   - Check browser console for 404 errors on image URLs
-
-4. **CORS errors?**
-   - Go to Contentful Settings → API keys
-   - Ensure your domain is allowed (for production)
-
-## 📝 Contentful Best Practices
-
-1. **Use consistent naming:**
-   - Content type names: lowercase, singular (e.g., 'room', 'home')
-   - Field names: camelCase (e.g., 'heroImage', 'roomType')
-   - Entry titles: Title Case (e.g., "Deluxe Ocean View")
-
-2. **Organize with tags:**
-   - Add tags to entries for filtering
-
-3. **Use draft/published:**
-   - Create entries as drafts
-   - Publish when ready
-
-4. **Set up webhooks:**
-   - For automatic rebuilds when content changes
-
-## 🎨 Optional Enhancements
-
-### Add More Fields to Room:
-```javascript
-// In SingleRoom.js, add these to display:
-{room.type && <p>Type: {room.type}</p>}
-{room.capacity && <p>Capacity: {room.capacity} guests</p>}
-{room.size && <p>Size: {room.size} sq ft</p>}
-
-// Add extras list:
-{room.extras && room.extras.length > 0 && (
-  <div className="room-extras">
-    <h3>Extras</h3>
-    <ul>
-      {room.extras.map((extra, index) => (
-        <li key={index}>{extra}</li>
-      ))}
-    </ul>
-  </div>
-)}
-```
-
-### Add Filtering to Rooms Page:
-```javascript
-// In Rooms.js, add filter by type:
-const [filter, setFilter] = useState('all');
-
-const filteredRooms = filter === 'all' 
-  ? rooms 
-  : rooms.filter(room => room.fields.type === filter);
-
-// Add filter buttons:
-<div className="room-filters">
-  <button onClick={() => setFilter('all')}>All</button>
-  <button onClick={() => setFilter('single')}>Single</button>
-  <button onClick={() => setFilter('double')}>Double</button>
-  <button onClick={() => setFilter('family')}>Family</button>
-</div>
-```
-
-## 📚 Resources
+## Resources
 
 - [Contentful Documentation](https://www.contentful.com/developers/docs/)
 - [Contentful React Tutorial](https://www.contentful.com/developers/docs/tutorials/general/get-started-with-contentful-and-react/)
 - [Contentful Images API](https://www.contentful.com/developers/docs/reference/content-delivery-api/#/reference/links)
-
----
-
-**Need help?** Check the debug logs in your browser console and verify your Contentful entries match the expected structure above.
